@@ -80,41 +80,68 @@ if(s.workers[0]){if(!staff.tasks.length){staff.bag=[];let p=seats.find(p=>p&&['o
 let dx=+!!keys.ArrowRight-+!!keys.ArrowLeft,dy=+!!keys.ArrowDown-+!!keys.ArrowUp
 if(dx||dy){me.tasks=[];me.walk=true;let x=Math.max(30,Math.min(1050,me.x+dx*370*dt)),y=Math.max(196,Math.min(515,me.y+dy*370*dt));if(y<416||y>462||Math.abs(x-450)<59){me.x=x;me.y=y}else if(me.y<416||me.y>462)me.x=x}
 else work(me,dt)}
+const sets=[[2,1],[2,0],[0,0],[1,0],[3,2],[4,3],[5,4],[6,5]]
 function hero(p,k,role){
-let [acc,h,d]=role===1?(draft||data.avatar||[0,0,0]):[3,1,1],skin='#ffdfc4',hair=['#ae6941','#5b3b30','#995632','#734530'][h],cloth=['#b8bc83','#7896aa','#e68568','#e9b354'][d],step=p.walk?Math.sin(clock*14):0
+let [acc,h,d,top=0,bt=0]=role===1?(draft||data.avatar||[0,0,0]):[3,1,1],skin='#ffdfc4',hair=['#ae6941','#5b3b30','#995632','#734530','#563b39','#d58a56','#855349','#413537'][h],cloth=['#b8bc83','#7896aa','#e68568','#e9b354'][d],step=p.walk?Math.sin(clock*14):0
+if(d>=0)[top,bt]=sets[d]
+let separates=d!==0&&d!==1
+if(separates)cloth=['#e68568','#efbe5d','#fff8df','#b5a3d2','#94c9ba','#e8959e','#6e96b7','#bada88'][top]
 at(p.x,p.y,k*.68,()=>{
-E(0,0,34,6,'#5d392331',null)
+if(!p.tile){E(0,0,34,6,'#5d392331',null)
 for(let j of [-1,1])at(j*11,step*j*5,1,()=>{
 R(-6,-43,12,36,skin,6);R(-6,-26,12,20,'#fffbeb',3);R(-8,-17,16,16,'#9f603d',5);E(0,-5,9,5,'#b87c51');P('M-4 -13L4 -10M4 -13L-4 -10',null,ink,1.2)})
 g.translate(0,-Math.abs(step)*2)
+if(h===4)P('M-31 -120C-30 -166 30 -166 31 -120L36 -76Q0 -63 -36 -76Z',hair)
+if(h===5)P('M18 -141Q44 -148 40 -117Q38 -103 45 -100Q12 -98 18 -141',hair)
+if(h===6)for(let j of [-1,1])E(j*23,-146,13,13,hair)
+if(h===7)for(let j=-4;j<=4;j++)E(24*Math.sin(j*.45),-123-23*Math.cos(j*.45),10,11,hair)
+
+}
+if(p.tile!==4){
 for(let j of [-1,1]){g.save();g.scale(j,1)
-P('M12 -81 Q21 -76 24 -66L33 -57Q39 -56 35 -51Q35 -47 30 -49L17 -61L9 -73Z',skin)
-P('M8 -94Q22 -94 26 -74L15 -69L8 -77Z',d<2?'#fff8df':cloth)
+if(!p.tile)P('M12 -81 Q21 -76 24 -66L33 -57Q39 -56 35 -51Q35 -47 30 -49L17 -61L9 -73Z',skin)
+P('M8 -94Q22 -94 26 -74L15 -69L8 -77Z',separates?cloth:'#fff8df')
 g.restore()}
 P('M-12 -94L12 -94L17 -62H-17Z','#fff8e6')
-R(-5,-104,10,14,skin,3)
+if(!p.tile)R(-5,-104,10,14,skin,3)
 P('M0 -90Q-13 -102 -11 -89Q-6 -83 0 -90Q11 -81 11 -92Q10 -98 0 -90','#fff9e9')
-if(d<2){
+}
+if(!separates){
 P('M-13 -91V-66M13 -91V-66',null,ink,5)
 P('M-13 -91V-66M13 -91V-66',null,cloth,2)
 P(d?'M-15 -78H15L20 -35H2L0 -49L-2 -35H-20Z':'M-14 -78H14L23 -36Q0 -31 -23 -36Z',cloth)
 P('M1 -60L14 -61V-50Q8 -46 1 -49Z',cloth,ink,1.5)
 }else{
-P('M-17 -61H17L20 -36H2L0 -48L-2 -36H-20Z','#729099')
+if(p.tile!==3){
+let lower=['#7596b2','#b69172','#806b9f','#f7e7c9','#b55952','#576583','#91af85','#d6a262'][bt]
+if([1,2,4,6].includes(bt))P(bt===6?'M-15 -60H15L24 -23Q0 -18 -24 -23Z':'M-15 -60H15L24 -36Q0 -30 -24 -36Z',lower)
+else if(bt===3||bt===5)P('M-16 -60H16L19 -20H3L0 -44L-3 -20H-19Z',lower)
+else P('M-17 -61H17L20 -36H2L0 -48L-2 -36H-20Z',lower)
+if(bt===2||bt===5)P(bt===2?'M-9 -53L-13 -35M9 -53L13 -35':'M-12 -52L-13 -23M12 -52L13 -23',null,cream,1.6)
+}
+if(p.tile===4)return
 P('M-13 -92Q0 -81 13 -92L19 -56H-19Z',cloth)
-if(d===2){for(let y of [-79,-70,-61])R(-14,y,28,4,'#fff6de',1,null)}
-else P('M-11 -93L-8 -82L0 -88L8 -82L11 -93','#fff4d7')}
+if(top===0){for(let y of [-79,-70,-61])R(-14,y,28,4,'#fff6de',1,null)}
+if([1,2,6].includes(top)){P('M-11 -93L-8 -82L0 -88L8 -82L11 -93','#fff4d7');for(let y of [-79,-71,-63])E(0,y,1,1,ink,null)}
+if(top===3||top===7)flower(0,-72,.7)
+if(top===4){P('M-13 -91Q0 -71 13 -91L9 -80Q0 -74 -9 -80Z',cream);R(-9,-68,18,8,cloth,3)}
+if(top===5)P('M0 -66C-23 -82 -4 -85 0 -78C5 -86 21 -81 0 -66',cream,null)
+}
+if(p.tile)return
 if(h===0)P('M-32 -121C-28 -167 29 -164 33 -123Q41 -101 28 -100Q23 -94 12 -99L-15 -99Q-25 -94 -28 -100Q-42 -99 -32 -121',hair)
 if(h===2)E(4,-151,16,12,hair)
 if(h===3)for(let j of [-1,1])for(let z=0;z<4;z++)E(j*(24+z),-108+z*6,7-z*.5,6,hair)
 P('M-24 -123C-24 -160 24 -160 24 -123Q32 -125 29 -116Q28 -113 24 -113C18 -91 -18 -91 -24 -113Q-31 -113 -29 -120Q-28 -124 -24 -123',skin)
-P(h===1?'M-26 -122L-32 -140L-24 -139Q-15 -159 3 -151L0 -156Q31 -152 25 -122Q16 -127 12 -137L-1 -129L0 -136Z':'M-26 -121Q-32 -151 -3 -153Q27 -157 27 -121Q18 -125 13 -141Q9 -129 -10 -126L-6 -131Q-13 -126 -26 -121',hair)
+P(h>=6?'M-27 -120Q-32 -155 1 -154Q28 -155 27 -120L18 -127Q10 -122 5 -129Q-6 -122 -12 -129Z':h===1?'M-26 -122L-32 -140L-24 -139Q-15 -159 3 -151L0 -156Q31 -152 25 -122Q16 -127 12 -137L-1 -129L0 -136Z':'M-26 -121Q-32 -151 -3 -153Q27 -157 27 -121Q18 -125 13 -141Q9 -129 -10 -126L-6 -131Q-13 -126 -26 -121',hair)
 for(let j of [-1,1]){E(8*j,-115,1.9,2.5,'#47271d',null);E(16*j,-109,5,4,'#ffae84',null)}
 P('M-3 -111Q0 -107 3 -111',null,ink,1.7)
 if(acc===0)flower(20,-133,.57)
 if(acc===2){E(-9,-115,7.5,7,null);E(9,-115,7.5,7,null);P('M-2 -115H2',null)}
 if(acc===3){E(-4,-148,28,11,role===2?leaf:red);E(-3,-160,4,3,red)}
 if(acc===4){P('M10 -145L31 -133V-145L10 -133Z',pink);E(20,-139,3,3,red)}
+if(acc===5){P('M-25 -132Q0 -169 25 -132',null,'#ffe3a2',5);flower(-21,-140,.55)}
+if(acc===6){E(0,-147,26,14,blue);R(-28,-144,56,9,'#b7dfd7',4);E(0,-163,6,6,cream)}
+if(acc===7)P('M0 -152Q-15 -151 -15 -162Q-2 -163 0 -152Q2 -168 16 -165Q17 -153 0 -152',leaf)
 p.bag.forEach((i,j)=>{let x=j?41:-41;E(x,-55,17,5,cream);art(s.type*3+i,x,-71,.93)})
 })}
 function person(p,k=1,role=0){
@@ -236,15 +263,45 @@ function makeAvatar(){let tab=1;
 draft=[...(data.avatar||[0,0,0])];mode='avatar';$('front').hidden=$('home').hidden=$('popup').hidden=true;$('maker').hidden=false
 function update(){
 let old=g;g=$('model').getContext('2d');g.clearRect(0,0,600,560);g.scale(2,2)
-person({x:150,y:245,bag:[],id:2},1.86,1)
+person({x:125,y:245,bag:[],id:2},1.86,1)
 g.resetTransform();g=old
 $('options').replaceChildren()
 let row=document.createElement('div');row.className='flex'
-let tabs=[['액세서리','꽃핀','없음','안경','베레모','리본'],['헤어','단발','숏컷','올림머리','양갈래'],['옷','앞치마','멜빵','줄무늬','셔츠']]
-for(let i of [1,2,0])btn(row,tabs[i][0],()=>{tab=i;update()},i===tab?'on':'')
+let tabs=[
+['액세서리','꽃핀','없음','안경','베레모','리본','머리띠','방울 모자','새싹'],
+['헤어','단발','숏컷','올림머리','양갈래','긴 생머리','옆 묶음','양쪽 번','곱슬머리'],
+['옷 세트','앞치마','멜빵','마린','햇살','라일락','민트','베리','데님'],
+['상의','줄무늬','노랑 셔츠','블라우스','꽃 니트','후드','하트 티','청셔츠','연두 티'],
+['하의','청반바지','모카 치마','주름치마','면바지','빨강 치마','청바지','긴 치마','호박 바지']]
+function select(j){
+if(tab>2&&draft[2]>=0){[draft[3],draft[4]]=sets[draft[2]];draft[2]=-1}
+draft[tab]=j
+}
+function tile(parent,label,active,fn,size){
+let b=btn(parent,size===96?'':label,fn,active?'on':'')
+b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',active)
+let icon=document.createElement('canvas');icon.width=icon.height=size;b.prepend(icon)
+g=icon.getContext('2d');g.lineJoin=g.lineCap='round'
+}
+for(let i of [1,2,3,4,0]){
+tile(row,tabs[i][0],i===tab,()=>{tab=i;update()},96)
+at(48,48,1.6,()=>{
+if(i===1){P('M-23 13Q-18 8 -19 -4C-17 -30 17 -30 19 -4Q19 10 23 13Q0 22 -23 13Z','#bb784f');P('M-14 0Q-3 -1 3 -11Q6 -2 14 0Q14 16 0 16Q-14 16 -14 0Z','#ffdbbd');flower(13,-9,.5)}
+if(i===2)P('M-10 -20Q0 -8 10 -20L14 -6L10 -3L21 18Q0 24 -21 18L-10 -3L-14 -6Z','#f49c94')
+if(i===3)art(0,0,0,.94)
+if(i===4){P('M-14 -18H14L18 18H3L0 -4L-3 18H-18Z','#8cb0d4');P('M-14 -12H14',null)}
+if(i===0){P('M0 0Q-26 -27 -22 1Q-25 23 0 3Q26 23 22 1Q26 -27 0 0Z','#eb897d');E(0,1,6,6,gold)}
+});g=old
+}
 $('options').append(row)
 let choices=document.createElement('div');choices.className='tiles'
-tabs[tab].slice(1).forEach((v,j)=>{let b=btn(choices,v,()=>{draft[tab]=j;update()},draft[tab]===j?'on':'');let icon=document.createElement('canvas');icon.width=150;icon.height=150;b.prepend(icon);let prev=draft;draft=draft.slice();draft[tab]=j;g=icon.getContext('2d');person({x:75,y:tab===2?145:290,id:2,bag:[]},tab===2?1.22:2.54,1);g=old;draft=prev})
+tabs[tab].slice(1).forEach((v,j)=>{
+let active=tab>2&&draft[2]>=0?sets[draft[2]][tab-3]===j:draft[tab]===j
+tile(choices,v,active,()=>{select(j);update()},150)
+let prev=draft;draft=draft.slice();select(j)
+let [y,k]=[[273,2.28],[273,2.28],[202,2.9],[246,3.25],[169,3.45]][tab]
+person({x:75,y,bag:[],id:2,tile:tab>=2?tab:0},k,1);g=old;draft=prev
+})
 $('options').append(choices)
 }
 update()
@@ -285,13 +342,14 @@ let i=shop?.type??[1,4,3,0][slot],img=new Image(),atSlot=slot
 img.onload=()=>{
 if(mode!=='front'||slot!==atSlot)return
 g.drawImage(img,0,0,1080,540)
-let [x,y,w,h]=({0:[540,130,200,32],1:[741,196,172,24],3:[540,141,230,29],4:[540,141,230,29]})[i]||[540,140,225,30]
+let [x,y,w,h]=({0:[540,141,230,29],1:[741,196,172,24],3:[540,141,230,29],4:[540,141,230,29]})[i]||[540,140,225,30]
 if(shop){
-if(i!==0)R(x-w/2,y-h/2,w,h,i===1?'#eecb9f':'#f5dfbf',3,null)
+if(i===0){R(468,155,144,20,'#f5dfbf',2,null);T('BUTIQUE',540,165,18,'#623f2f')}
+R(x-w/2,y-h/2,w,h,i===1?'#eecb9f':'#f5dfbf',3,null)
 g.font='bold 24px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#593729';g.fillText(shop.name,x,y,w-6)
 }else{
 let left=[146,201,177,166][slot],top=[118,78,80,77][slot]
 R(left,top,1080-left*2,463-top,'#211d23ed',8,null);R(523,179,34,48,null,17,cream,7);R(509,201,62,47,cream);E(540,224,6,9,ink)
 }}
-img.src='shop'+(i===2?3:i)+'.webp'
+img.src='shop'+(i===0?4:i===2?3:i)+'.webp'
 }

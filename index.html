@@ -37,7 +37,7 @@
 #restart{top:3%;right:18%;border-radius:3cqw;font-size:1.55cqw}
 .tiles{display:flex;gap:.6cqw;justify-content:center}.tiles button{width:19%;padding:.25cqw;font-size:1.45cqw}.tiles canvas{width:7cqw}#panel button{margin:.4cqw}
 #maker{background:#f6ede2;grid-template-columns:45% 55%}
-#model{width:100%;height:100%;object-fit:contain;background:url(room.webp) center/cover}
+#model{width:100%;height:100%;object-fit:contain;background:url(closed.webp) center/cover}
 #maker article{width:97%;border-radius:2.5cqw;margin-right:2%;padding:2.5cqw 3cqw;background:#fff8ea;border:1.6px solid #9a7459;box-shadow:0 .3cqw #dfccb1}
 #maker h1{font-size:2.85cqw;color:#61442d;margin:.6cqw 0 2cqw}
 #options .flex{gap:0;background:#efe1cc;border-radius:1.4cqw;padding:.35cqw}
@@ -52,7 +52,16 @@
 #front #lock{top:48%;font-size:2cqw;color:white;background:none;border:none}
 #restart{right:20%}
 #model,#game{user-select:none}
+#maker article{padding:1.6cqw 2.6cqw 2cqw}
+#maker h1{margin:0 0 1cqw}
+#options .flex{margin:0}
+#options .flex button{padding:.35cqw}
+#options .flex canvas{width:3.65cqw;pointer-events:none}
+#options .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.85cqw;margin:1.3cqw 0}
+#options .tiles button{width:100%;padding:.28cqw 0 .55cqw;line-height:1.7cqw}
+#options .tiles canvas{width:7.1cqw;margin:0 auto;pointer-events:none}
+#done{margin:0;padding:.8cqw}
 </style>
 <div id=turn>휴대폰을 가로로 돌려 주세요</div>
-<svg style="position:absolute;width:0;height:0"><filter id="paper"><feTurbulence baseFrequency=".15" type="fractalNoise" numOctaves="2" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></svg><main><canvas id=game width=2160 height=1080></canvas><section id=home><article><small>✦　나만의 작은 가게　✦</small><h1>오픈 빌리지</h1><div id=choices class=flex></div><div id=preview></div><input id=shop maxlength=10 placeholder="간판에 넣을 가게 이름" aria-label="가게 이름"><button class=wide id=start>가게 만들기</button><div id=back></div></article></section><section id=popup hidden><article id=panel></article></section><section id=front hidden><div id=info></div><div id=balance></div><div id=sign></div><button id=prev aria-label="이전 가게"></button><button id=next aria-label="다음 가게"></button><div id=lock></div><button id=open>오픈하기</button><button id=manage>가게 관리</button><div id=dots></div><button id=restart>새로 시작</button><button id=edit>캐릭터 변경</button></section><section id=maker hidden><canvas id=model width=600 height=560></canvas><article><small>OPEN VILLAGE</small><h1>캐릭터 만들기</h1><div id=options></div><button id=done class=wide>가게 고르기</button></article></section></main>
+<svg style="position:absolute;width:0;height:0"><filter id="paper"><feTurbulence baseFrequency=".15" type="fractalNoise" numOctaves="2" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></svg><main><canvas id=game width=2160 height=1080></canvas><section id=home><article><small>✦　나만의 작은 가게　✦</small><h1>오픈 빌리지</h1><div id=choices class=flex></div><div id=preview></div><input id=shop maxlength=10 placeholder="간판에 넣을 가게 이름" aria-label="가게 이름"><button class=wide id=start>가게 만들기</button><div id=back></div></article></section><section id=popup hidden><article id=panel></article></section><section id=front hidden><div id=info></div><div id=balance></div><div id=sign></div><button id=prev aria-label="이전 가게"></button><button id=next aria-label="다음 가게"></button><div id=lock></div><button id=open>오픈하기</button><button id=manage>가게 관리</button><div id=dots></div><button id=restart>새로 시작</button><button id=edit>캐릭터 변경</button></section><section id=maker hidden><canvas id=model width=600 height=560></canvas><article><h1>캐릭터 만들기</h1><div id=options></div><button id=done class=wide>가게 고르기</button></article></section></main>
 <script src=game.js></script></html>
