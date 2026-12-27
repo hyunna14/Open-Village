@@ -9,7 +9,7 @@ function at(x,y,k,f){g.save();g.translate(x,y);g.scale(k,k);f();g.restore()}
 const names=['옷가게','카페','문구점','꽃가게','향수가게'],items=[['니트','원피스','모자'],['라테','딸기 케이크','푸딩'],['일기장','색연필','편지지'],['튤립','해바라기','장미'],['장미','시트러스','숲']],colors=[pink,leaf,blue,red,'#be93bc']
 function flower(x,y,k=1){at(x,y,k,()=>{for(let j=0;j<5;j++)E(7*Math.sin(j*1.257),7*Math.cos(j*1.257),5,5,cream,null);E(0,0,4,4,gold,null)})}
 function art(n,x,y,k=1){at(x,y,k,()=>{
-if(n<2){P('M-9 -20 L-23 -13 -18 0 -13 -3 '+(n?' -22 19 22 19':'-13 17 13 17')+' 13 -3 18 0 23 -13 9 -20 Q0 -8 -9 -20Z',n?blue:pink);flower(0,0,.65)}
+if(n<2){P('M-8 -14 Q-20 -16 -25 -2 L-16 4 -14 1 '+(n?' -22 13 Q0 19 22 13':'-15 12 15 12')+' 14 1 16 4 25 -2 Q20 -16 8 -14 Q0 -5 -8 -14Z',n?blue:pink);flower(0,0,.65)}
 if(n==2){E(0,7,25,9,gold);P('M-16 5 Q-16 -25 0 -18 Q16 -20 16 5Z',gold);R(-16,-2,32,8,red)}
 if(n===3){E(0,14,24,6,cream);E(16,-2,9,8,null,ink,4);P('M-18 -11 Q-18 18 0 15 Q18 16 18 -11Z',cream);E(0,-11,18,7,'#b96f40');P('M0 -7 Q-15 -16 0 -12 Q15 -16 0 -7',cream,null)}
 if(n===4){R(-20,-8,40,26,'#ecae62',4);R(-20,2,40,8,cream,1);P('M-20 -10 L7 -19 20 -9 20 0 Q16 6 10 -1 Q4 -6 0 0 Q-7 6 -10 -1 L-20 0Z',cream);E(1,-15,8,8,red);E(0,-23,5,2,leaf)}
@@ -31,7 +31,7 @@ function select(n){type=n;[...$('choices').children].forEach((b,i)=>b.className=
 ;[0,3,4,1].forEach(n=>{let a=names[n];let b=btn($('choices'),a,()=>select(n)),el=document.createElement('canvas');el.width=el.height=120;b.prepend(el);let old=g;g=el.getContext('2d');art(n*3+(n===0?1:0),60,60,2);g=old});select(0)
 function setup(){cv.className='';$('front').hidden=true;mode='home';g.clearRect(0,0,1080,540);$('popup').hidden=true;$('home').hidden=false;$('shop').value='';$('back').replaceChildren();if(data.stores.length)btn($('back'),'돌아가기',()=>front(data.index),'wide green')}
 $('start').onclick=()=>{let name=$('shop').value.trim();if(!name){$('shop').focus();$('shop').placeholder='먼저 이름을 지어 주세요';return}
-if(data.stores.length){if(s.rep<100||data.cash<500||s.built)return;s.built=true;data.cash-=500}
+if(restarting){data={avatar:data.avatar,cash:0,index:0,stores:[]};restarting=false}else if(data.stores.length){if(s.rep<100||data.cash<500||s.built)return;s.built=true;data.cash-=500}
 s={name,type,day:1,rep:0,workers:[false,false,false],decor:0};data.index=data.stores.push(s)-1;save();front(data.index)}
 function modal(html){$('home').hidden=true;$('popup').hidden=false;$('panel').innerHTML=html;return $('panel')}
 function manage(){$('front').hidden=true;mode='manage';save();let panel=modal('<small id="label"></small><h1>가게 관리　'+data.cash+' G</h1><div id="jobs" class="flex"></div><div id="style" class="flex"></div><div id="branches" class="flex"></div>');$('label').textContent=s.name+'　평판 '+s.rep+'/100　'+(s.result||'첫 영업 준비')
@@ -80,7 +80,45 @@ if(s.workers[0]){if(!staff.tasks.length){staff.bag=[];let p=seats.find(p=>p&&['o
 let dx=+!!keys.ArrowRight-+!!keys.ArrowLeft,dy=+!!keys.ArrowDown-+!!keys.ArrowUp
 if(dx||dy){me.tasks=[];me.walk=true;let x=Math.max(30,Math.min(1050,me.x+dx*370*dt)),y=Math.max(196,Math.min(515,me.y+dy*370*dt));if(y<416||y>462||Math.abs(x-450)<59){me.x=x;me.y=y}else if(me.y<416||me.y>462)me.x=x}
 else work(me,dt)}
+function hero(p,k,role){
+let [acc,h,d]=role===1?(draft||data.avatar||[0,0,0]):[3,1,1],skin='#ffdfc4',hair=['#ae6941','#5b3b30','#995632','#734530'][h],cloth=['#b8bc83','#7896aa','#e68568','#e9b354'][d],step=p.walk?Math.sin(clock*14):0
+at(p.x,p.y,k*.68,()=>{
+E(0,0,34,6,'#5d392331',null)
+for(let j of [-1,1])at(j*11,step*j*5,1,()=>{
+R(-6,-43,12,36,skin,6);R(-6,-26,12,20,'#fffbeb',3);R(-8,-17,16,16,'#9f603d',5);E(0,-5,9,5,'#b87c51');P('M-4 -13L4 -10M4 -13L-4 -10',null,ink,1.2)})
+g.translate(0,-Math.abs(step)*2)
+for(let j of [-1,1]){g.save();g.scale(j,1)
+P('M12 -81 Q21 -76 24 -66L33 -57Q39 -56 35 -51Q35 -47 30 -49L17 -61L9 -73Z',skin)
+P('M8 -94Q22 -94 26 -74L15 -69L8 -77Z',d<2?'#fff8df':cloth)
+g.restore()}
+P('M-12 -94L12 -94L17 -62H-17Z','#fff8e6')
+R(-5,-104,10,14,skin,3)
+P('M0 -90Q-13 -102 -11 -89Q-6 -83 0 -90Q11 -81 11 -92Q10 -98 0 -90','#fff9e9')
+if(d<2){
+P('M-13 -91V-66M13 -91V-66',null,ink,5)
+P('M-13 -91V-66M13 -91V-66',null,cloth,2)
+P(d?'M-15 -78H15L20 -35H2L0 -49L-2 -35H-20Z':'M-14 -78H14L23 -36Q0 -31 -23 -36Z',cloth)
+P('M1 -60L14 -61V-50Q8 -46 1 -49Z',cloth,ink,1.5)
+}else{
+P('M-17 -61H17L20 -36H2L0 -48L-2 -36H-20Z','#729099')
+P('M-13 -92Q0 -81 13 -92L19 -56H-19Z',cloth)
+if(d===2){for(let y of [-79,-70,-61])R(-14,y,28,4,'#fff6de',1,null)}
+else P('M-11 -93L-8 -82L0 -88L8 -82L11 -93','#fff4d7')}
+if(h===0)P('M-32 -121C-28 -167 29 -164 33 -123Q41 -101 28 -100Q23 -94 12 -99L-15 -99Q-25 -94 -28 -100Q-42 -99 -32 -121',hair)
+if(h===2)E(4,-151,16,12,hair)
+if(h===3)for(let j of [-1,1])for(let z=0;z<4;z++)E(j*(24+z),-108+z*6,7-z*.5,6,hair)
+P('M-24 -123C-24 -160 24 -160 24 -123Q32 -125 29 -116Q28 -113 24 -113C18 -91 -18 -91 -24 -113Q-31 -113 -29 -120Q-28 -124 -24 -123',skin)
+P(h===1?'M-26 -122L-32 -140L-24 -139Q-15 -159 3 -151L0 -156Q31 -152 25 -122Q16 -127 12 -137L-1 -129L0 -136Z':'M-26 -121Q-32 -151 -3 -153Q27 -157 27 -121Q18 -125 13 -141Q9 -129 -10 -126L-6 -131Q-13 -126 -26 -121',hair)
+for(let j of [-1,1]){E(8*j,-115,1.9,2.5,'#47271d',null);E(16*j,-109,5,4,'#ffae84',null)}
+P('M-3 -111Q0 -107 3 -111',null,ink,1.7)
+if(acc===0)flower(20,-133,.57)
+if(acc===2){E(-9,-115,7.5,7,null);E(9,-115,7.5,7,null);P('M-2 -115H2',null)}
+if(acc===3){E(-4,-148,28,11,role===2?leaf:red);E(-3,-160,4,3,red)}
+if(acc===4){P('M10 -145L31 -133V-145L10 -133Z',pink);E(20,-139,3,3,red)}
+p.bag.forEach((i,j)=>{let x=j?41:-41;E(x,-55,17,5,cream);art(s.type*3+i,x,-71,.93)})
+})}
 function person(p,k=1,role=0){
+if(role)return hero(p,k,role)
 const a=role===1?(draft||data.avatar||[0,0,0]):[1,1,1],id=p.id%5,skin='#ffdbb2',hair=['#914936','#513532','#a95f35','#724237'][a[1]],coat=['#da694d','#558270','#7895b2','#e4a044'][a[2]],fur=['#ffefd8','#fffbef','#fffcf0','#cfc5ba','#cb9463'][id],b=p.walk?Math.sin(clock*15):0
 at(p.x,p.y,k,()=>{
 E(0,0,26,6,'#45291732',null)
@@ -103,23 +141,6 @@ E(0,-43,10,7,'#fff9eb',null)
 for(let j of [-1,1]){E(11*j,-49,2.3,2.8,ink,null);E(16*j,-43,4,2.3,'#eea59b',null)}
 E(0,-46,3,2,id===3?pink:ink,null);P('M-5 -42Q-3 -39 0 -43Q3 -39 5 -42',null,ink,1.4)
 return}
-if(a[1]===0)R(-28,-66,56,39,hair,14)
-if(a[1]===3)for(let j of [-1,1])E(j*24,-42,9,17,hair)
-R(-17,-42,34,33,coat,9)
-if(a[2]===0){P('M-10 -38L-14 -10H14L10 -38Z',cream);R(-7,-23,14,9,coat,2)}
-if(a[2]===1){P('M-10 -32L-10 -14H10V-32',cream);flower(0,-24,.52)}
-if(a[2]===2){for(let j=-1;j<=1;j++)R(-15,-24+j*6,30,2,cream,0,null)}
-if(a[2]===3){P('M-16 -33L0 -24 16 -33',cream);E(0,-17,2,2,cream)}
-for(let j of [-1,1]){E(j*17,-25,6,8,coat);E(j*21,-21,6,6,skin)}
-E(0,-59,28,26,hair);E(0,-54,25,22,skin)
-for(let j of [-1,1]){E(j*24,-52,5,6,skin);E(j*10,-54,2.4,3.5,'#422d2b',null);E(15*j,-47,5,3,'#f3a084',null);if(!a[0])P('M'+(j*10)+' -56l'+(j*3)+' -2',null,ink,1.4)}
-P('M-4 -45 Q0 -41 4 -45',null)
-P('M-26 -58Q-34 -84 -3 -86Q25 -89 27 -59Q14 -61 9 -70Q1 -61 -10 -62L-8 -68Q-15 -60 -26 -58',hair)
-if(a[1]===1)P('M-26 -65L-31 -78 -19 -77Q-12 -92 5 -88L3 -94Q22 -91 27 -68',hair)
-if(a[1]===2){E(7,-88,14,11,hair);for(let j=-2;j<=2;j++)E(j*11,-73+Math.abs(j)*3,8,8,hair,hair)}
-if(!a[0])flower(20,-70,.58)
-if(role===2){E(0,-80,29,9,leaf);E(0,-90,5,3,leaf)}
-p.bag.forEach((i,j)=>{let x=j?32:-32;E(x,-19,11,4,cream);art(s.type*3+i,x,-34,.69)})
 })}
 function pot(x,y,k=1){at(x,y,k,()=>{E(0,0,26,6,'#68452b33',null);P('M-21 -32L-16 -4Q0 4 16 -4L21 -32Z','#d8835f');R(-25,-35,50,10,'#f1aa74');for(let j=-2;j<=2;j++){g.save();g.translate(j*7,-34);g.rotate(j*.55);E(0,-14,9,22,j%2?leaf:'#99b459');g.restore()}flower(-12,-47,.8);flower(10,-53)})}
 function meter(x,y,w,n){R(x-w/2,y,w,9,'#815546',5);R(x-w/2+1,y+1,(w-2)*Math.max(.01,n),7,n<.3?red:'#9fc962',5,null)}
@@ -165,7 +186,7 @@ if(remaining<15)R(0,59,1080,481,'rgba(177,71,34,'+(.19*(1-remaining/15))+')',0,n
 daybar()
 R(917,5,66,46,cream);T('Ⅱ',950,29,23);R(992,5,76,46,cream);P('M1012 27L1030 12 1048 27H1043V43H1034V32H1026V43H1017V27Z',red)
 if(ttl>0){let w=Math.max(260,msg.length*18+24);R(430-w/2,389,w,34,'#624130ed',15,null);T(msg,430,406,17,cream)}}
-function pause(){if(mode!=='play')return;mode='pause';keys={};let p=modal('<h1>잠깐 쉬어가기</h1><p>'+(consult()?'설명 말풍선을 눌러 상담 후 주문을 확인하세요.':'테이블 위 말풍선에서 주문을 확인하세요.')+'<br>진열대 상품을 최대 2개까지 누른 뒤 손님을 누르세요.<br>왼쪽 휴지통을 누르면 양손의 상품을 모두 버려요.<br>모두 받은 손님이 계산대로 오면 계산대를 누르세요.<br>입구 밖에서 '+ad()+'를 나눠 추가 손님을 불러보세요.<br>결제 시 평판 +4, 대기 시간 초과 시 +8입니다.</p>');btn(p,sound?'효과음 끄기':'효과음 켜기',e=>{sound=!sound;e.target.textContent=sound?'효과음 끄기':'효과음 켜기';tone(620)});btn(p,'계속하기',resume,'wide')}
+function pause(){if(mode!=='play')return;mode='pause';keys={};let p=modal('<h1>잠깐 쉬어가기</h1><p>'+(consult()?'설명 말풍선을 눌러 상담 후 주문을 확인하세요.':'테이블 위 말풍선에서 주문을 확인하세요.')+'<br>진열대 상품을 최대 2개까지 누른 뒤 손님을 누르세요.<br>왼쪽 휴지통을 누르면 양손의 상품을 모두 버려요.<br>모두 받은 손님이 계산대로 오면 계산대를 누르세요.<br>입구 밖에서 '+ad()+'를 나눠 추가 손님을 불러보세요.<br>결제 시 평판 +4, 대기 시간 초과 시 +8입니다.</p>');btn(p,sound?'효과음 끄기':'효과음 켜기',e=>{sound=!sound;e.target.textContent=sound?'효과음 끄기':'효과음 켜기';tone(620)});btn(p,'새로 시작',restart);btn(p,'계속하기',resume,'wide')}
 function resume(){mode='play';$('popup').hidden=true}
 function tap(x,y){if(mode!=='play')return
 if(y<63){if(x>=988)confirmExit();else if(x>909)pause();return}
@@ -191,7 +212,7 @@ btn($('confirm'),'취소',resume)
 btn($('confirm'),'나가기',()=>{data=JSON.parse(checkpoint);s=data.stores[data.index];front(data.index)},'on')
 }
 function front(i){
-slot=(i+4)%4;mode='front';keys={};g.clearRect(0,0,1080,540)
+restarting=false;slot=(i+4)%4;mode='front';keys={};g.clearRect(0,0,1080,540)
 $('home').hidden=$('popup').hidden=true;$('front').hidden=false
 let shop=data.stores[slot],prev=data.stores[slot-1],unlocked=prev&&prev.rep>=100&&!prev.built
 $('front').className=shop?'':'locked'
@@ -200,7 +221,7 @@ $('sign').textContent=shop?shop.name:'잠금'
 $('balance').textContent=data.cash+' G'
 $('manage').hidden=!shop
 $('lock').hidden=!!shop
-$('lock').textContent=unlocked?'새 건물을 구매할 수 있어요.':(!data.stores[0]||data.stores[0].rep<100?'첫번째 가게 평판을 달성하면 해제됩니다.':(['첫번째','두번째','세번째'][slot-1]+' 가게 평판을 달성하면 해제됩니다.'))
+$('lock').textContent=unlocked?'새 건물을 구매할 수 있어요.':(!data.stores[0]||data.stores[0].rep<100?'첫번째 가게 평판 달성 시 해제':(['첫번째','두번째','세번째'][slot-1]+' 가게 평판 달성 시 해제'))
 $('open').hidden=!shop&&!unlocked
 $('open').textContent=shop?'오픈하기':'건물 구입 · 500 G'
 $('open').disabled=!shop&&data.cash<500
@@ -208,21 +229,23 @@ $('dots').textContent=[0,1,2,3].map(j=>j===slot?'●':'○').join('  ')
 if(shop){data.index=slot;s=shop;save()}
 $('prev').onclick=()=>front(slot-1);$('next').onclick=()=>front(slot+1)
 $('open').onclick=()=>{if(shop)begin();else if(unlocked){s=prev;data.index=slot-1;setup()}}
-$('manage').onclick=manage;$('edit').onclick=makeAvatar;cv.className='street';avenue()
+$('manage').onclick=manage;$('edit').onclick=makeAvatar;cv.className='';streetView(shop);$('restart').onclick=restart
 }
 var draft
-function makeAvatar(){
+function makeAvatar(){let tab=1;
 draft=[...(data.avatar||[0,0,0])];mode='avatar';$('front').hidden=$('home').hidden=$('popup').hidden=true;$('maker').hidden=false
 function update(){
 let old=g;g=$('model').getContext('2d');g.clearRect(0,0,600,560);g.scale(2,2)
-E(150,146,127,125,'#f7dfad',null)
-for(let j=0;j<12;j++)flower(150+116*Math.cos(j*.524),146+115*Math.sin(j*.524),.65)
-E(150,235,91,17,'#d6b884',null);person({x:150,y:235,bag:[],id:2},2.03,1)
+person({x:150,y:245,bag:[],id:2},1.86,1)
 g.resetTransform();g=old
 $('options').replaceChildren()
-;[['성별','여성','남성'],['머리','단발','숏컷','올림머리','양갈래'],['옷','앞치마','멜빵','줄무늬','셔츠']].forEach(([label,...choices],i)=>{
-let row=document.createElement('div');row.className='flex';let l=document.createElement('b');l.textContent=label;row.append(l)
-choices.forEach((v,j)=>btn(row,v,()=>{draft[i]=j;update()},draft[i]===j?'on':''));$('options').append(row)})
+let row=document.createElement('div');row.className='flex'
+let tabs=[['액세서리','꽃핀','없음','안경','베레모','리본'],['헤어','단발','숏컷','올림머리','양갈래'],['옷','앞치마','멜빵','줄무늬','셔츠']]
+for(let i of [1,2,0])btn(row,tabs[i][0],()=>{tab=i;update()},i===tab?'on':'')
+$('options').append(row)
+let choices=document.createElement('div');choices.className='tiles'
+tabs[tab].slice(1).forEach((v,j)=>{let b=btn(choices,v,()=>{draft[tab]=j;update()},draft[tab]===j?'on':'');let icon=document.createElement('canvas');icon.width=150;icon.height=150;b.prepend(icon);let prev=draft;draft=draft.slice();draft[tab]=j;g=icon.getContext('2d');person({x:75,y:tab===2?145:290,id:2,bag:[]},tab===2?1.22:2.54,1);g=old;draft=prev})
+$('options').append(choices)
 }
 update()
 $('done').textContent=s?'저장하기':'가게 고르기'
@@ -248,46 +271,27 @@ function furnish(){
 let row=document.createElement('div');row.className='flex';$('branches').before(row)
 ;['기본 가구','민트 가구','체리 가구'].forEach((v,i)=>{let cost=s['f'+i]?0:90*i;btn(row,v+(cost?' '+cost+' G':''),()=>{data.cash-=cost;s['f'+i]=true;s.furniture=i;manage()},(s.furniture||0)===i?'on':'',cost>data.cash)})
 }
-function facade(n,x){
-let shop=data.stores[n],wall=['#f9f5e6','#d9b99e','#d1d9bf','#e9d2b2'][n],cloth=['#ded2ab','#ae6252','#77988a','#e9ae68'][n],dark='#494337',wood='#b99670'
-at(x,0,1,()=>{
-let top=[18,70,6,42][n]
-R(-334,top,668,412-top,wall,0,dark)
-if(n===0||n===2){for(let j=0;j<11;j++)R(-333,top+j*36,666,36,null,0,'#897b6459',1.4);for(let i=-9;i<10;i++)R(i*34,top,34,394,null,0,'#897b6459',1.4)}
-if(n===1)P('M-334 72L-220 10H220L334 72Z',cloth)
-if(n===3){R(-271,4,542,75,cloth,33);R(-334,45,668,32,wall,5)}
-R(-334,top,668,12,wood,1)
-function bush(x,y,k=1){at(x,y,k,()=>{for(let j=-2;j<=2;j++)at(0,0,1,()=>{g.rotate(j*.43);P('M0 0 Q-12 -11 -5 -24 Q-12 -38 1 -43 Q11 -39 6 -28 Q15 -12 0 0',j%2?'#849278':'#62735a',dark,1.4);P('M0 0L0 -30',null,dark,1)})})}
-function planter(x,y,k){at(x,y,k,()=>{bush(0,-23);P('M-19 -26L-14 0H14L19 -26Z','#c3b296',dark);R(-21,-30,42,7,cream,1,dark)})}
-function pane(x,y,w,h){
-R(x,y,w,h,'#fcf9eb',2,dark);R(x+7,y+7,w-14,h-14,'#c9bba4',1,dark)
-for(let j=1;j<3;j++)R(x+w*j/3-2,y+6,4,h-13,wood,0,dark,1)
-for(let j=0;j<2;j++)at(x+w*(j?.76:.21),y+7,1,()=>{P('M0 0V24',null,dark);E(0,35,6,8,'#fff4b9');P('M-17 33 Q0 10 17 33Z',dark)})
-R(x-5,y+h-4,w+10,10,wall,1,dark)}
-pane(-189,top+17,378,Math.max(40,130-top))
-for(let j=-4;j<=4;j++)bush(41*j,top+Math.max(40,130-top)+10,.65+.25*Math.cos(j*3))
-R(-267,192,534,233,'#faf6e6',1,dark)
-let dx=n%2?97:-226,wx=n%2?-226:-69
-R(dx,233,129,192,'#c5ad8c',n==2?34:2,dark);R(dx+11,244,107,126,'#ebdfc6',n==2?27:1,dark);R(dx+101,342,7,36,cream,2,dark)
-bush(dx+35,369,.7)
-pane(wx,232,294,137)
-for(let j=0;j<7;j++)if(j<2||j>4)bush(wx+28+j*39,361,.66+.22*(j%3))
-if(shop)for(let j=0;j<3;j++)art(shop.type*3+j,wx+102+j*46,339,.83)
-R(wx-4,385,301,10,wood,2,dark)
-for(let j of [16,268])R(wx+j,395,6,33,wood,1,dark)
-let aw=n===2?15:12
-P('M-268 149H268L291 204H-291Z',cloth,dark)
-for(let i=0;i<aw;i++){let w=582/aw;at(-291+i*w,203,1,()=>{let c=n%2&&i%2?cream:cloth;P('M0 0v10 q'+w/2+' 20 '+w+' 0v-10',c,dark,1.8);R(0,-3,w,8,c,0,null)})}
-R(-152,141,304,55,'#fff9e9',4,dark);T(shop?shop.name:'•••',0,169,26,dark)
-planter(-289,430,1.35);planter(285,430,1.8)
-if(shop){R(-213,371,57,69,'#d1b793',2,dark);R(-208,376,47,57,cream,1,dark);art(shop.type*3,-185,403,.72)}
-if(!shop){R(-334,top,668,411-top,'#28292ee0',0,null);at(0,198,1,()=>{R(-14,-26,28,37,null,14,cream,5);R(-23,-9,46,35,cream);E(0,6,4,6,dark)})}
-})}
-function avenue(){
-R(0,0,1080,540,'#bfced0',0,null);R(0,409,1080,132,'#cdc3b4',0,null)
-for(let i=0;i<10;i++)R(i*115,464,115,22,'#e3ddca',0,'#534d43',1)
-R(0,486,1080,55,'#a99e8d',0)
-for(let j of [-1,1,0])facade((slot+j+4)%4,540+668*j)
-if(data.stores[slot]){person({x:469,y:441,id:4,bag:[]},.86,1);person({x:723,y:442,id:2,bag:[]},.79)}
-for(let i=0;i<52;i++)E(i*21,452+Math.sin(i*5)*7,1.7,1,'#62574877',null)
+var restarting
+function restart(){
+let paused=mode==='pause',oldSlot=slot
+mode='reset';$('front').hidden=true
+modal('<h1>새로 시작할까요?</h1><p>진행 중인 게임은 저장되지 않습니다.<br>새 가게를 만들면 기존 가게와 소지금, 평판이 초기화됩니다.<br>캐릭터는 그대로 유지됩니다.</p><div id="resetActions" class="flex"></div>')
+btn($('resetActions'),'취소',()=>{if(paused){resume();pause()}else front(oldSlot)})
+btn($('resetActions'),'업종 다시 고르기',()=>{restarting=true;setup();$('start').textContent='기존 기록 초기화 후 시작';$('back').firstChild.onclick=()=>{restarting=false;$('start').textContent='가게 만들기';if(paused){$('home').hidden=true;resume();pause()}else front(oldSlot)}},'on')
+}
+function streetView(shop){
+$('start').textContent='가게 만들기'
+let i=shop?.type??[1,4,3,0][slot],img=new Image(),atSlot=slot
+img.onload=()=>{
+if(mode!=='front'||slot!==atSlot)return
+g.drawImage(img,0,0,1080,540)
+let [x,y,w,h]=({0:[540,130,200,32],1:[741,196,172,24],3:[540,141,230,29],4:[540,141,230,29]})[i]||[540,140,225,30]
+if(shop){
+if(i!==0)R(x-w/2,y-h/2,w,h,i===1?'#eecb9f':'#f5dfbf',3,null)
+g.font='bold 24px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#593729';g.fillText(shop.name,x,y,w-6)
+}else{
+let left=[146,201,177,166][slot],top=[118,78,80,77][slot]
+R(left,top,1080-left*2,463-top,'#211d23ed',8,null);R(523,179,34,48,null,17,cream,7);R(509,201,62,47,cream);E(540,224,6,9,ink)
+}}
+img.src='shop'+(i===2?3:i)+'.webp'
 }
