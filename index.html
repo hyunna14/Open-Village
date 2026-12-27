@@ -94,7 +94,42 @@ button:hover{filter:brightness(1.04)}button:active{box-shadow:none}
 #front #info,#front #balance{background:#fff6e6f5;border-radius:3cqw}
 #front #dots{color:#75442c;font-size:1.1cqw}
 #panel button:disabled{opacity:.55}
+main{background:#e6ddc8 url(florist.webp) center/cover}
+#home:not(.naming) :is(#start,#shop,#changeType,#preview),#home.naming #choices{display:none}
+#changeType{margin-top:1cqw;background:none;border:none;box-shadow:none;font-size:1.45cqw}
+#choices button:disabled{opacity:.7;filter:grayscale(.85);position:relative}
+#choices button:disabled:after{content:'잠금';position:absolute;top:3cqw;left:1.6cqw;right:1.6cqw;padding:.35cqw 0;background:#604836;color:white;border-radius:2cqw}
+#choices button:first-child canvas{visibility:hidden}
+#choices button:first-child{position:relative}
+#choices button:first-child:before{content:'';position:absolute;inset:.55cqw 1.8cqw 3cqw;background:url(blooms.webp) 100% 0/400% 200%}
+#panel:has(#cart),#panel:has(#tabs){width:73cqw;padding:1.8cqw 2.6cqw}
+#panel:has(.receipt){width:38cqw;padding:2cqw 3cqw;border-radius:.6cqw}
+.row,#bill{display:flex;align-items:center;justify-content:space-between}
+.row b{font-size:1.7cqw}
+#cart{display:grid;grid-template-columns:1fr 1fr;gap:.8cqw}
+#cart>div{display:flex;align-items:center;background:#f3e5c9;padding:.5cqw .7cqw;border-radius:1.3cqw;font-size:1.6cqw;gap:.4cqw}
+#cart>div>div{flex:1;text-align:left}
+#cart small,#shelf small{display:block;margin-top:.4cqw;font-size:1.25cqw}
+#cart button{width:3.65cqw;height:3.65cqw;border-radius:50%;font-size:2.1cqw;padding:0;margin:0}
+#cart b{width:2.5cqw}
+.bloom,.furn,.space,.pet,.rug{display:block;width:6cqw;height:6cqw;background:url(blooms.webp) no-repeat;background-size:400% 200%}
+#bill{margin:1.4cqw 0 0;font-size:1.6cqw}#bill strong{font-size:2.2cqw;color:#577145}
+#shelf{display:flex;justify-content:center;gap:.6cqw}
+#shelf button{flex:1;max-width:22cqw;padding:1cqw .2cqw;font-size:1.5cqw}
+#shelf i{margin:0 auto .8cqw;width:10cqw;height:10cqw}
+.furn,.pet{background-image:url(objects.webp);background-size:300% 200%}
+.pet{background-image:url(sprites7.webp)}
+.space{background:url(quarter.webp) center/cover;border-radius:1cqw}
+.rug{border-radius:100%;background:repeating-radial-gradient(#e69a8a 0 1.2cqw,#ffe4be 1.3cqw 1.5cqw);transform:scaleY(.6)}
+#tip{font-size:1.45cqw}
+#panel #actions{margin-bottom:0}
+#panel #actions button{padding:1cqw;font-size:1.8cqw}
+.receipt h1,.sum{border-bottom:.15cqw dashed #b38c68;padding-bottom:1cqw}
+.receipt .row{padding:.45cqw 0;font-size:1.6cqw}
+.sum{margin:1.2cqw 0;border-top:.15cqw dashed #b38c68;padding-top:1.2cqw}
+.sum strong{display:block;color:#526e3f;font-size:4.6cqw;letter-spacing:-.15cqw}
+#panel:has(.receipt) button{margin:1.5cqw 0 0}
 </style>
 <div id=turn>휴대폰을 가로로 돌려 주세요</div>
-<svg style="position:absolute;width:0;height:0"><filter id="paper"><feTurbulence baseFrequency=".15" type="fractalNoise" numOctaves="2" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></svg><main><canvas id=game width=2160 height=1080></canvas><section id=title><div><button id=go>시작하기</button><button id=again hidden>새로 시작</button></div></section><section id=home hidden><article><small>OPEN VILLAGE　 /　 01</small><h1>어떤 가게를 열까요?</h1><div id=choices class=flex></div><div id=preview></div><input id=shop maxlength=10 placeholder="간판에 넣을 가게 이름" aria-label="가게 이름"><button class=wide id=start>캐릭터 꾸미기</button><div id=back></div></article></section><section id=popup hidden><article id=panel></article></section><section id=front hidden><div id=info></div><div id=balance></div><div id=sign></div><button id=prev aria-label="이전 가게"></button><button id=next aria-label="다음 가게"></button><div id=lock></div><button id=open>오픈하기</button><button id=manage>가게 관리</button><div id=dots></div><button id=restart>새로 시작</button><button id=edit>캐릭터 변경</button></section><section id=maker hidden><canvas id=model width=600 height=560></canvas><article><div id=step></div><h1>캐릭터 꾸미기</h1><div id=options></div><div id=finish><button id=return>이전</button><button id=done>완료</button></div></article></section></main>
+<svg style="position:absolute;width:0;height:0"><filter id="paper"><feTurbulence baseFrequency=".15" type="fractalNoise" numOctaves="2" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></svg><main><canvas id=game width=2160 height=1080></canvas><section id=title><div><button id=go>시작하기</button><button id=again hidden>새로 시작</button></div></section><section id=home hidden><article><small>OPEN VILLAGE　 /　 01</small><h1>어떤 가게를 열까요?</h1><div id=choices class=flex></div><div id=preview></div><input id=shop maxlength=10 placeholder="간판에 넣을 가게 이름" aria-label="가게 이름"><button class=wide id=start>캐릭터 꾸미기</button><button id=changeType>업종 다시 선택</button><div id=back></div></article></section><section id=popup hidden><article id=panel></article></section><section id=front hidden><div id=info></div><div id=balance></div><div id=sign></div><button id=prev aria-label="이전 가게"></button><button id=next aria-label="다음 가게"></button><div id=lock></div><button id=open>오픈하기</button><button id=manage>가게 관리</button><div id=dots></div><button id=restart>새로 시작</button><button id=edit>캐릭터 변경</button></section><section id=maker hidden><canvas id=model width=600 height=560></canvas><article><div id=step></div><h1>캐릭터 꾸미기</h1><div id=options></div><div id=finish><button id=return>이전</button><button id=done>완료</button></div></article></section></main>
 <script src=game.js></script></html>
