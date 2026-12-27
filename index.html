@@ -14,7 +14,27 @@
 #open{bottom:5.5%;font-size:2.5cqw;border-radius:4cqw;padding:1cqw 6cqw;background:#587849;color:#fffce8;border:3px solid #653c2d;box-shadow:inset 0 0 0 .3cqw #b7c983,0 .45cqw #744129}
 #dots{bottom:.4%;font-size:1.3cqw}
 #confirm button{font-size:2cqw;padding:1.2cqw}
+#front,#front.locked{background:none}#sign{display:none}#front #prev,#front #next{display:grid;place-items:center;width:6cqw;height:6cqw;padding:0;line-height:1;font-size:0;background:#fff9e9;border:2px solid #584534;box-shadow:0 .3cqw #58453466}
+#prev:after,#next:after{grid-area:1/1;content:'';width:1.25cqw;height:1.25cqw;border:solid #584534;border-width:0 .37cqw .37cqw 0;transform:translateX(-13%) rotate(-45deg)}
+#prev:after{transform:translateX(13%) rotate(135deg)}
+#front #open{padding:.7cqw 5cqw;bottom:4%;font-size:2.1cqw}#front #dots{bottom:.1%}#front #lock{top:50%;font-size:1.85cqw;padding:1.6cqw}#edit{bottom:4%;left:3%;border-radius:3cqw}
+#maker{background:#f7edda;grid-template-columns:42% 58%;background-image:linear-gradient(#8457320b 1px,transparent 1px),linear-gradient(90deg,#8457320b 1px,transparent 1px);background-size:3cqw 3cqw}
+#maker article{width:94%;margin-right:5%;padding:3cqw;background:#fffaf0;border:2px solid #805e44;box-shadow:0 .5cqw #ceb795}
+#maker h1{font:900 3cqw sans-serif;letter-spacing:-.14cqw;margin:0 0 2.3cqw}
+#model{width:91%;cursor:default}
+#maker .flex{align-items:center;margin:1.5cqw 0}
+#options b{flex:0 0 5cqw;text-align:left;color:#855f46}
+.flex button{min-height:4.3cqw;line-height:1.2;padding:.7cqw .3cqw;border:1.5px solid #936d4f;box-shadow:0 .2cqw #936d4f}
+#options .on{background:#497563}
+#maker small{letter-spacing:.25cqw;display:block;margin-bottom:1cqw}
+#done{margin-top:1.2cqw;padding:1.2cqw}
+#panel{width:69%;padding:2cqw 2.7cqw}#panel h1{font-size:2.6cqw;margin-bottom:1cqw}#panel .flex{gap:1cqw}#panel button{min-height:4cqw}
+#panel .wide{margin-top:1.2cqw}#panel p{line-height:1.45}
+#home article{padding:2cqw 2.5cqw}
+#balance,#info{font-size:1.6cqw}
+#game.street{filter:url(#paper)}
+@media(max-height:450px){button,input{border-width:1.4px}#shop{font-size:16px}}
 </style>
 <div id=turn>휴대폰을 가로로 돌려 주세요</div>
-<main><canvas id=game width=2160 height=1080></canvas><section id=home><article><small>✦　나만의 작은 가게　✦</small><h1>오픈 빌리지</h1><div id=choices class=flex></div><div id=preview></div><input id=shop maxlength=10 placeholder="간판에 넣을 가게 이름" aria-label="가게 이름"><button class=wide id=start>가게 만들기</button><div id=back></div></article></section><section id=popup hidden><article id=panel></article></section><section id=front hidden><div id=info></div><div id=balance></div><div id=sign></div><button id=prev aria-label="이전 가게">‹</button><button id=next aria-label="다음 가게">›</button><div id=lock></div><button id=open>오픈하기</button><button id=manage>가게 관리</button><div id=dots></div></section></main>
+<svg style="position:absolute;width:0;height:0"><filter id="paper"><feTurbulence baseFrequency=".15" type="fractalNoise" numOctaves="2" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter></svg><main><canvas id=game width=2160 height=1080></canvas><section id=home><article><small>✦　나만의 작은 가게　✦</small><h1>오픈 빌리지</h1><div id=choices class=flex></div><div id=preview></div><input id=shop maxlength=10 placeholder="간판에 넣을 가게 이름" aria-label="가게 이름"><button class=wide id=start>가게 만들기</button><div id=back></div></article></section><section id=popup hidden><article id=panel></article></section><section id=front hidden><div id=info></div><div id=balance></div><div id=sign></div><button id=prev aria-label="이전 가게"></button><button id=next aria-label="다음 가게"></button><div id=lock></div><button id=open>오픈하기</button><button id=manage>가게 관리</button><div id=dots></div><button id=edit>캐릭터 변경</button></section><section id=maker hidden><canvas id=model width=600 height=560></canvas><article><small>OPEN VILLAGE</small><h1>내 캐릭터 만들기</h1><div id=options></div><button id=done class=wide>가게 고르기</button></article></section></main>
 <script src=game.js></script></html>
