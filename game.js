@@ -36,7 +36,7 @@ function btn(parent,label,fn,cls='',disabled=false){let b=document.createElement
 let data={stores:[],index:0,cash:150},type=1,s,mode='home',clock=0,me,staff,people,entrance,line,seats,remaining,arrival,orders,adCount,cool,msg='',ttl=0,stats,keys={},nextId=0
 try{data=JSON.parse(localStorage.pogeun2)||data}catch{}
 function save(){try{localStorage.pogeun2=JSON.stringify(data)}catch{}}
-const petals=asset('blooms'),fixtures=asset('objects'),studio=asset('quarter'),outside=asset('florist')
+const petals=asset('blooms'),fixtures=asset('objects'),studio=asset('interior'),outside=asset('florist')
 const flowers=['안개꽃','데이지','빨간 장미','분홍 튤립','해바라기','라벤더'],prices=[2,3,5,4,6,7]
 const florist=()=>s?.type===3
 function initShop(){
@@ -98,12 +98,11 @@ function receipt(){
 let p=modal('<div class="receipt"><small>OPEN VILLAGE　 /　 '+(s.day-1)+'일차</small><h1>영업 영수증</h1><div class="row">손님 수<b>'+stats.visits+'명</b></div><div class="row">결제 손님<b>'+stats.paid+'명</b></div><div class="row">판매 개수<b>'+stats.units+'송이</b></div><div class="sum">오늘의 총매출<strong>'+stats.earned+' G</strong></div><small>소지금 '+data.cash+' G　·　남은 꽃 '+s.stock.reduce((a,b)=>a+b)+'송이</small></div>')
 btn(p,'확인',()=>market(),'wide')
 }
-const points=[[104,412],[225,358],[346,301],[453,245],[564,248],[682,278]],chairs=[[353,460],[570,391],[764,476]]
-function stand(i){let [x,y]=points[i];return {kind:'stock',i,x:x+(i<4?49:-39),y:y+30}}
-function seatPos(i){let [x,y]=chairs[i];return {x,y}}
-const register={x:784,y:384,kind:'pay'},waste={x:147,y:486,kind:'bin'},promo={x:1012,y:369,kind:'ad'}
+const points=[[148,309],[286,281],[404,257],[148,206],[286,183],[404,162]]
+function stand(i){return {kind:'stock',i,x:points[i][0]+44,y:452-points[i][0]*.24}}
+const waste={x:98,y:440,kind:'bin'},promo={x:1005,y:389,kind:'ad'}
 const shades=['#eb827f','#8bb299','#90b8e4'],hues=['분홍','초록','하늘'],styles=['둥근형','부채형']
-const bench={x:507,y:386,kind:'bench'}
+const bench={x:480,y:410,kind:'bench'}
 let tray=[],finished=false
 function ribbon(i,x,y,k=1){
 at(x,y,k,()=>{
@@ -141,7 +140,7 @@ let j=list.indexOf(i);if(j>=0)list.splice(j,1)
 }
 return list
 }
-function materialStop(i){return {kind:'supply',i,x:229+(i%3)*78,y:363}}
+function materialStop(i){return {kind:'supply',i,x:612+(i%3)*110,y:327+(i%3)*27}}
 function returnParts(){
 for(let i of [...tray,...me.bag,...staff.bag])if(i<6)s.stock[i]++
 tray=[];finished=false;me.bag=[];staff.bag=[];staff.tasks=[];me.tasks=[]
@@ -177,7 +176,8 @@ let left=missing(p).length
 if(left){hint('재료를 더 가져오세요 · 남은 재료 '+left+'개');return}
 if(t.shape===undefined){say('제작대에서 주문한 모양을 골라 주세요');return}
 if(t.shape!==p.shape){hint('주문한 모양은 '+styles[p.shape]+'이에요');return}
-finished=true;tone(670);say('꽃다발 완성 · 계산대 손님을 눌러 주세요')
+if(!p.ready){hint('손님이 도착하면 다시 눌러 주세요');return}
+p.given=true;tray=[];me.tasks=[];staff.tasks=[];finished=false;pay()
 }
 }
 function floristTick(dt){
@@ -186,10 +186,11 @@ let p=entrance.shift();line.push(p);p.state='queue';p.wait=p.max=45;p.ready=fals
 }
 for(let p of [...people]){
 if(p.state==='leave'){if(move(p,{x:1100,y:387},280,dt))people.splice(people.indexOf(p),1);continue}
-if(p.state==='outside'){let i=entrance.indexOf(p);move(p,{x:1027+i%2*40,y:491+25*Math.floor(i/2)},170,dt);continue}
+if(p.state==='outside'){let i=entrance.indexOf(p);move(p,{x:1006+i%2*49,y:464+40*Math.floor(i/2)},170,dt);continue}
 let j=line.indexOf(p)
-p.ready=move(p,{x:842+j*58,y:448+j*32},230,dt)
+p.ready=move(p,{x:718+j*105,y:481-j*37},230,dt)
 if(j||!p.ready)continue
+if(s.workers[1]&&!missing(p).length){p.auto=(p.auto||0)+dt;if(p.auto>.7){floristAct(me,{...bench,shape:p.shape});continue}}
 if(p.given){p.delay+=dt;p.wait-=dt;if(s.workers[1]&&p.delay>.6)pay();else if(p.wait<=0){returnParts();leave(p,false)}}
 else if((p.wait-=dt)<=0){returnParts();leave(p,false)}
 }
@@ -208,43 +209,72 @@ else work(me,dt)
 }
 function orderView(p){
 if(!p)return
-g.save();g.translate(95,0);g.scale(.91,.91)
-R(647,65,415,151,'#fff9ecfa',20,ink,2)
-bouquet(p,717,138,1.08)
-T('주문  ·  '+styles[p.shape],874,89,19)
-let used=tray.slice()
-recipe(p).forEach((v,j)=>{
-let x=797+j*52
-material(v,x,129,46)
-let i=used.indexOf(v)
-if(i>=0||p.given){if(i>=0)used.splice(i,1);E(x+15,144,9,9,'#597c47',cream);at(x+15,144,1,()=>P('M-4 0L-1 3L5 -4',null,cream,2))}
+at(p.x-14,p.y-133,.75,()=>{
+R(-65,-110,130,109,'#fff9ed',22,ink,2)
+P('M-11 -3L0 8L11 -3','#fff9ed',ink,2)
+bouquet(p,0,-66,.76)
+T(styles[p.shape],0,-15,14)
 })
-T(hues[p.bow]+' 리본  ·  '+hues[p.paper]+' 포장지',908,166,16)
-let next=missing(p,true)[0]
-let hint=p.given?'계산대에서 결제하기':finished?'손님에게 전달하기':!missing(p).length?'모양 선택하기':me.bag.length===2||next===undefined?'제작대에 놓기':next<6?flowers[next]+' 가져오기':next<9?hues[p.bow]+' 리본 가져오기':hues[p.paper]+' 포장지 가져오기'
-label(hint,910,198,245,'#62794e',cream);g.restore()
+let used=tray.slice()
+let w=recipe(p).length*46+22
+R(16,456,w,72,'#fff8e9fa',16)
+T(hues[p.bow]+' 리본 · '+hues[p.paper]+' 포장지',16+w/2,513,14)
+recipe(p).forEach((v,j)=>{
+let x=49+j*46;material(v,x,480,40)
+let i=used.indexOf(v)
+if(i>=0||p.given){if(i>=0)used.splice(i,1);E(x+14,492,9,9,'#597c47',cream);at(x+14,492,1,()=>P('M-4 0L-1 3L5 -4',null,cream,2))}
+})
 }
-function benchView(p){
-R(152,405,308,123,'#af7953',16);R(151,399,309,117,'#f5d6a6',14)
-for(let row of [0,1]){
-T(row?'포장지':'리본',193,429+row*57,16)
+function rails(){
+for(let row=0;row<2;row++){
+at(593,66+row*86,1,()=>{
+g.transform(1,.166,0,1,0,0)
+for(let x of [0,347]){E(x,1,9,10,'#9a633b');E(x,0,5,6,gold)}
+R(0,-4,347,9,'#b07c47',4);R(2,-3,340,2,'#f6cf87',1,null)
 for(let j=0;j<3;j++){
-let i=6+row*3+j,x=259+75*j,y=428+row*57
-let need=p&&!finished&&!p.given&&missing(p,true).includes(i)
-R(x-32,y-24,64,49,need?'#fffef5':'#ffefd2',12,need?'#608248':'#ba936b',need?3:1)
-material(i,x,y,48)
-}}
-E(615,430,91,26,'#6b443333',null)
-for(let x of [544,620,689])R(x,361,14,71,'#ad7853',4)
-P('M510 330L596 286L729 344V361L641 408L510 347Z','#b88359')
-P('M510 330L596 286L729 344L641 391Z','#ebbc88')
-P('M543 330L601 302L700 344L641 373Z','#aac393')
-if(!finished)tray.forEach((v,i)=>material(v,571+i*27,322+i*6,36))
-let ready=p&&!p.given&&!finished&&!missing(p).length
-if(ready)styles.forEach((v,i)=>label(v,567+i*102,406,98,'#647f4c',cream))
-else label('꽃 제작대'+(p&&!p.given?'   '+tray.length+'/'+recipe(p).length:''),620,401,156,'#86533a',cream)
+let x=62+111*j,c=shades[j],v=6+row*3+j
+at(x,0,1,()=>{
+for(let k of [-1,1])P('M'+(k*29)+' 2v19',null,ink,3)
+if(!row){
+P('M-24 22H23V69L11 60L1 68L-11 60L-24 69Z',c)
+P('M-18 27V58M18 28V59',null,'#fff8d7',2)
+R(-32,12,64,23,c,8);E(-29,23,6,12,c);E(-29,23,2,5,ink)
+P('M-19 17H24',null,'#fff9ddaa',3);ribbon(j,1,42,1.12)
+}else{
+P('M-35 22H34V67H-35Z',c)
+for(let n=-2;n<=2;n++)for(let l=0;l<2;l++)E(n*13,39+13*l,1.6,1.6,'#fff8de',null)
+P('M16 67L34 49V67Z',cream)
+R(-40,11,80,19,c,7);E(-37,20,5,10,cream);E(-37,20,2,5,ink)
+P('M-30 16H31',null,'#fff9ddaa',3)
 }
-
+})
+}
+})
+}
+}
+function counter(){
+E(491,452,180,37,'#4d251936',null)
+P('M329 392L439 441V517L329 463Z','#98603c')
+P('M439 441L642 377V451L439 517Z','#b77345')
+P('M339 409L428 450V500L339 457ZM451 451L628 395V443L451 499Z','#cd8a53')
+P('M325 387L534 323L647 373V386L436 454L325 402Z','#8d5539')
+P('M325 387L534 323L647 373L436 441Z','#e6ae72')
+P('M336 387L532 328L635 373L436 435Z',null,'#ffe0a6',2)
+P('M416 378L534 342L610 375L492 413Z','#91ae82')
+P('M427 378L533 347L599 375L492 407Z',null,'#f0e5b7',1)
+at(393,386,1,()=>{
+P('M-33 -6L8 -18L36 -5V9L-5 21L-33 7Z','#935637')
+P('M-33 -6L8 -18L36 -5L-5 7Z','#e3ac60')
+P('M-24 -9L-20 -44L14 -53L30 -16V-6L-3 4Z','#b58242')
+P('M-20 -44L14 -53L30 -16L-5 -7Z','#f2c875')
+R(-19,-57,34,18,'#885528',5);R(-15,-54,26,12,'#f6daa1',2);T('G',-2,-48,11)
+for(let i=0;i<3;i++)for(let j=0;j<4;j++)E(-11+j*7+i*4,-36+i*9-j*2,2.6,2,cream)
+})
+tray.forEach((v,i)=>material(v,462+i*25,381-i*4,39))
+let p=line[0],ready=p&&!missing(p).length
+if(ready)styles.forEach((v,i)=>label(v,467+i*103,464,98,'#53724e',cream))
+else label(p?'제작 · 계산   '+tray.length+'/'+recipe(p).length:'제작 · 계산',515,462,147,'#74462e',cream)
+}
 function chooseOrder(){
 let free=s.stock.slice()
 for(let p of people)if(!p.given&&['queue','outside'].includes(p.state))for(let i of p.want)free[i]--
@@ -273,58 +303,66 @@ let c=fixSheet(petals,4,2);if(c)g.drawImage(c,220*(i%4)+2,Math.floor(i/4)*220+2,
 }
 function floorDecor(){
 if(s.owned[3]){E(475,436,235,83,'#c48272',cream,5);E(475,436,217,74,null,cream);for(let i=-3;i<4;i++)flower(475+i*41,490-i*i*2,.6)}
-if(s.owned[0])obj(3,42,311,108)
-if(s.owned[1])obj(4,711,483,137)
-if(s.owned[2])obj(5,767,291,91)
+if(s.owned[0])obj(3,110,403,99)
+if(s.owned[1])obj(4,265,426,128)
+if(s.owned[2])obj(5,544,272,94)
 }
 function label(t,x,y,w,c=cream,color=ink){R(x-w/2,y-13,w,26,c,12,ink,1.2);T(t,x,y,15,color)}
 function renderFlorist(){
-if(studio.naturalWidth)g.drawImage(studio,0,0,1080,540);floorDecor()
+if(studio.naturalWidth)g.drawImage(studio,0,0,1080,540)
+floorDecor();rails()
 for(let i=0;i<s.kinds;i++){
 let [x,y]=points[i]
 at(x,y,1,()=>{
-E(0,0,43,12,'#69301836',null)
-P('M-28 -43H28L21 -6Q0 6 -21 -6Z','#bf9472')
-E(0,-42,28,8,'#806450')
-if(s.stock[i]){bloom(i,-13,-63,53);bloom(i,15,-64,56);bloom(i,0,-69,63)}
-label(flowers[i]+' '+s.stock[i],0,-4,103,s.stock[i]?cream:'#ddd0be')
+E(0,26,41,8,'#59382242',null)
+P('M-25 -6H25L20 26Q0 34 -20 26Z','#9ab7a0')
+E(0,-6,25,8,'#6b8b7d')
+if(s.stock[i]){
+bloom(i,-17,-22,49);bloom(i,17,-22,49);bloom(i,0,-32,61)
+}
+P('M-50 -21L-24 -55H-15L-42 -21Z','#fffff636',null)
+label(flowers[i]+' '+s.stock[i],0,19,104,s.stock[i]?cream:'#ddd0be')
 })
 }
+obj(2,50,411,80)
+if(s.workers[0])person(staff,1.03,2)
+if(s.workers[1])person({x:355,y:394,bag:[]},1,2)
+if(s.workers[2])person({x:992,y:391,bag:[]},.92,2)
+person(me,1.38,1)
+counter()
+if(s.extra)E(821,466,160,43,'#93ae7966',null)
+for(let p of [...people].sort((a,b)=>a.y-b.y)){
+person(p,1.15)
+if(p.given)bouquet(p,p.x-27,p.y-51,.55)
+}
 let first=line[0]
-benchView(first)
-if(s.extra)R(813,381,173,134,'#94be9855',23,cream)
-obj(1,858,295,158);label(first?.given?'계산하기':finished?'전달하기':'계산대',854,346,109,'#596f52','#fff9ef')
-obj(2,79,471,89);label('휴지통',80,514,78)
-label('대기 '+entrance.length+'명',1015,391,102)
-R(940,280,131,80,'#a5c394da',7,'#547252')
-g.setLineDash([5,4]);R(945,285,121,70,null,5,cream);g.setLineDash([])
-for(let j=3;j>=0;j--)R(987+j,295+j*3,35,22,cream,2)
-R(994,300,22,5,red,1,null);T('전단지 나눠주기',1006,342,14)
-for(let p of people){person(p,.72);if(p.given)bouquet(p,p.x+20,p.y-25,.42)}
-if(first)meter(first.x,first.y+3,65,first.wait/first.max)
-if(s.workers[0])person(staff,.7,2)
-if(s.workers[1])person({x:912,y:360,bag:[]},.62,2)
-if(s.workers[2])person({x:960,y:362,bag:[]},.64,2)
-person(me,.85,1);if(finished)bouquet(first,me.x+24,me.y-43,.6);orderView(first)
+if(first?.ready){meter(first.x,first.y+5,80,first.wait/first.max);orderView(first)}
+R(946,254,125,84,'#709664eb',13,ink)
+g.setLineDash([5,4]);R(951,259,115,74,null,10,cream);g.setLineDash([])
+for(let j=3;j>=0;j--)R(990+j,270+j*3,34,20,cream,2)
+R(997,274,22,5,red,1,null);T('전단지 나눠주기',1008,316,14,cream)
+if(entrance.length)label('대기 '+entrance.length+'명',1015,367,101)
 if(remaining<15)R(0,0,1080,540,'rgba(113,54,82,'+(.26*(1-remaining/15))+')',0,null)
 daybar()
 R(917,9,66,42,cream,16);T('Ⅱ',950,29,23);R(992,9,76,42,cream,16);P('M1012 27L1030 12 1048 27H1043V43H1034V32H1026V43H1017V27Z',red)
-if(ttl>0){let w=msg.length*17+42;R(309-w/2,68,w,35,'#513627e8',17,null);T(msg,309,85,16,cream)}
+if(ttl>0){let w=msg.length*16+28;R(526-w/2,498,w,33,'#513627ee',15,null);T(msg,526,515,15,cream)}
 }
 function floristTap(x,y){
 let t
-if(x>930&&y<367)t=promo
-else if(x<135&&y>434)t=waste
-else if(x>785&&y>223)t=register
-else if(x>=150&&x<461&&y>=394)t=materialStop(6+(y>=457?3:0)+Math.max(0,Math.min(2,Math.round((x-259)/75))))
-else if(x>=510&&x<735&&y>=290&&y<=444){
+if(x>938&&y<350)t=promo
+else if(x<95&&y>374)t=waste
+else if(x>=320&&x<665&&y>=332&&y<=527){
 t={...bench}
-if(y>=381&&line[0]&&!missing(line[0]).length)t.shape=x>617?1:0
+if(y>=432&&line[0]&&!missing(line[0]).length)t.shape=x>517?1:0
+}else if(x>=582&&x<948&&y<325){
+let j=Math.max(0,Math.min(2,Math.round((x-655)/111)))
+let yy=y-66-(x-593)*.166
+if(yy>-12&&yy<166)t=materialStop(6+(yy>=80?3:0)+j)
 }else{
-let i=points.findIndex(([a,b],j)=>j<s.kinds&&Math.abs(x-a)<58&&y>=b-109&&y<=b+14)
+let i=points.findIndex(([a,b],j)=>j<s.kinds&&Math.abs(x-a)<64&&y>=b-64&&y<=b+38)
 if(i>=0)t=stand(i)
 }
-if(!t){me.tasks=[];t={x,y:Math.max(203+Math.abs(x-540)*.46,Math.min(y,520)),kind:'walk'}}
+if(!t){me.tasks=[];t={x:Math.min(930,x),y:Math.max(317+Math.abs(x-540)*.23,Math.min(y,401)),kind:'walk'}}
 if(me.tasks.length<10)me.tasks.push(t)
 }
 function naming(){
@@ -360,13 +398,13 @@ furnish();data.stores.forEach((v,i)=>btn($('branches'),v.name,()=>{data.index=i;
 const trash={x:81,y:327,kind:'bin'},ad=()=>s.type===4?'시향지':'전단지',consult=()=>[2,4].includes(s.type),X=i=>175+235*i,Y=360,stock=i=>({x:X(i),y:200,kind:'stock',i}),cashier={x:806,y:208,kind:'pay'},street={x:825,y:507,kind:'ad'}
 function say(t,d=2){msg=t;ttl=d}
 function actor(x,y){return {x,y,bag:[],tasks:[],id:++nextId}}
-function begin(){tray=[];finished=false;cv.className='';checkpoint=JSON.stringify(data);$('front').hidden=true;mode='play';$('popup').hidden=$('home').hidden=true;me=florist()?actor(452,399):actor(292,291);staff=florist()?actor(250,414):actor(88,211);people=[];seats=Array(florist()&&!s.extra?2:3).fill(null);entrance=[];line=[];remaining=60;arrival=6;orders=adCount=cool=0;stats={earned:0,lost:0,paid:0,visits:0,units:0};keys={};spawn();if(florist()){say('주문 재료를 두 개씩 담아 꽃 제작대에 놓으세요',3);return}say(consult()?'설명 말풍선을 눌러 상품을 소개하세요':'주문 그림과 같은 상품을 차례로 눌러 담으세요',4)}
+function begin(){tray=[];finished=false;cv.className='';checkpoint=JSON.stringify(data);$('front').hidden=true;mode='play';$('popup').hidden=$('home').hidden=true;me=florist()?actor(491,412):actor(292,291);staff=florist()?actor(250,414):actor(88,211);people=[];seats=Array(florist()&&!s.extra?2:3).fill(null);entrance=[];line=[];remaining=60;arrival=6;orders=adCount=cool=0;stats={earned:0,lost:0,paid:0,visits:0,units:0};keys={};spawn();if(florist()){say('재료를 두 개씩 담아 가운데 매대에 놓으세요',3);return}say(consult()?'설명 말풍선을 눌러 상품을 소개하세요':'주문 그림과 같은 상품을 차례로 눌러 담으세요',4)}
 function spawn(){let p=florist()?actor(1090,386):actor(-40,494);p.want=florist()?chooseOrder():[0,1,2].sort(()=>Math.random()-.5).slice(0,1+Math.floor(Math.random()*3));if(!p.want.length)return;if(florist()){p.bow=Math.floor(Math.random()*3);p.paper=Math.floor(Math.random()*3);p.shape=Math.floor(Math.random()*2)}if(florist())p.price=p.want.reduce((v,i)=>v+prices[i]*3+4,0);p.look=guestLook();stats.visits++;p.count=p.want.length;p.state='outside';people.push(p);entrance.push(p)}
-function assign(){while(entrance.length&&seats.includes(null)&&people.filter(q=>!['outside','leave'].includes(q.state)).length<12){let p=entrance.shift(),i=seats.indexOf(null);seats[i]=p;p.slot=i;p.state='enter';p.route=florist()?[{x:943,y:390},seatPos(i)]:[{x:300,y:490},{x:300,y:405},{x:X(i),y:Y}]}}
+function assign(){while(entrance.length&&seats.includes(null)&&people.filter(q=>!['outside','leave'].includes(q.state)).length<12){let p=entrance.shift(),i=seats.indexOf(null);seats[i]=p;p.slot=i;p.state='enter';p.route=florist()?[{x:943,y:390},{x:718,y:481}]:[{x:300,y:490},{x:300,y:405},{x:X(i),y:Y}]}}
 function move(a,t,v,dt){let x=t.x-a.x,y=t.y-a.y,d=Math.hypot(x,y);a.walk=d>2;if(d<=v*dt){a.x=t.x;a.y=t.y;return true}a.x+=x*v*dt/d;a.y+=y*v*dt/d}
 function leave(p,paid){if(seats[p.slot]===p)seats[p.slot]=null;if(line.includes(p))line.splice(line.indexOf(p),1);p.state='leave';p.route=florist()?[{x:955,y:390},{x:1100,y:375}]:[{x:300,y:418},{x:300,y:496},{x:1120,y:501}];s.rep=Math.min(100,s.rep+(paid?4:8));if(!paid){stats.lost++;say('손님이 기다리다 떠났어요 · 평판 +8')}}
 function pay(){let p=line[0];if(!p||!p.ready)return false;stats.paid++;stats.units+=p.count;let amount=florist()?p.price:25+15*p.count+s.decor*5;data.cash+=amount;stats.earned+=amount;leave(p,true);tone(940);say('결제 완료  +'+amount+' G');return true}
-function visit(p){if(florist()){let {x,y}=seatPos(p.slot);return {kind:'visit',p,x:x+80,y:y-7}}return {kind:'visit',p,x:X(p.slot)+69,y:365}}
+function visit(p){if(florist()){return bench}return {kind:'visit',p,x:X(p.slot)+69,y:365}}
 function act(a,t){if(florist())return floristAct(a,t);let user=a===me,p=t.p
 if(t.kind==='bin'){a.bag=[];say('양손을 비웠어요')}
 if(t.kind==='stock'){if(a.bag.length<2){if(florist()){if(!s.stock[t.i]){if(user)say('재고가 없어요');return}s.stock[t.i]--}a.bag.push(t.i);if(user)tone(500+t.i*80)}else if(user)say('양손이 찼어요 · 잘못 든 상품은 왼쪽 휴지통으로')}
@@ -417,27 +455,62 @@ c.putImageData(a,0,0)
 let pat=g.createPattern(tile,'repeat');pat.setTransform(new DOMMatrix().translate(-24,-96).scale(.2))
 fabrics.set(color,pat);return pat
 }
+function hairBack(h,c){
+if(h===0||h===4){
+P(h===0?'M-30 -123Q-32 -96 -24 -96Q-10 -92 0 -97Q20 -91 29 -99Q34 -106 30 -130Z':'M-30 -130Q-31 -97 -35 -79Q-25 -72 0 -77Q20 -71 35 -79Q30 -111 30 -130Z',c)
+for(let j of [-1,1])at(0,0,1,()=>{g.scale(j,1);P(h===0?'M28 -116Q29 -104 24 -101':'M27 -116Q26 -96 30 -82',null,'#edbd9066',1.5)})
+}
+if(h===2)E(2,-153,16,13,c)
+if(h===6)for(let j of [-1,1])E(j*23,-146,13,13,c)
+if(h===3)for(let j of [-1,1]){
+for(let n=0;n<4;n++)E(j*(22+n),-109+n*6,7-n*.7,6,c)
+E(25*j,-87,4,3,pink)
+}
+if(h===5)P('M18 -141C47 -152 39 -119 45 -111Q30 -95 22 -116Z',c)
+if(h===7)for(let j=-4;j<=4;j++)E(Math.sin(j*.47)*24,-125-Math.cos(j*.47)*22,10,10,c)
+}
+function portrait(h,c,skin){
+E(-25,-113,5,6,skin);E(25,-113,5,6,skin)
+P('M-26 -121C-26 -156 26 -156 26 -121L25 -112C22 -90 -22 -90 -25 -112Z',skin)
+let fringe=[
+'M-27 -114C-42 -160 31 -171 30 -124L27 -113Q15 -119 9 -139Q2 -119 -27 -114Z',
+'M-26 -116L-32 -132L-27 -131Q-28 -150 -6 -151L-11 -156Q32 -156 27 -116Q21 -120 15 -135L5 -124L6 -131Q-4 -120 -16 -121L-11 -127Z',
+'M-26 -114C-39 -163 38 -163 26 -114Q5 -121 0 -144Q-5 -123 -26 -114Z',
+'M-26 -116C-36 -162 35 -163 26 -116Q14 -120 10 -133L9 -123Q-1 -124 -5 -133L-4 -123Q-17 -122 -26 -116Z',
+'M-26 -113C-38 -164 37 -163 26 -113Q13 -118 2 -140Q-5 -122 -26 -113Z',
+'M-27 -115C-37 -161 38 -166 26 -115L12 -136Q4 -118 -19 -120L-13 -125Z',
+'M-26 -116C-37 -162 38 -162 26 -116L14 -128Q9 -123 5 -131Q0 -122 -10 -125L-10 -131Z',
+'M-26 -116Q-35 -133 -25 -142Q-8 -155 19 -146Q32 -140 26 -116Q16 -116 15 -126Q4 -119 0 -128Q-11 -119 -15 -125Z']
+P(fringe[h],c)
+P('M-21 -136Q-16 -144 -7 -145M-20 -131L-16 -136M13 -144L18 -140',null,'#ffdfaf66',2.3)
+for(let j of [-1,1]){
+E(j*11,-114,2.1,3.1,'#4b3027',null);E(j*11-.5,-115,.7,.8,cream,null)
+E(j*17,-108,5,3,'#f49676a1',null)
+}
+P('M-3 -109Q0 -105 3 -109',null,ink,1.2)
+}
+
 function hero(p,k,role){
 let [acc,h,d,top=0,bt=0]=p.look|| (role===1?(draft||data.avatar||[0,0,0]):[3,1,1]),skin='#ffdfc4',hair=['#ae6941','#5b3b30','#995632','#734530','#563b39','#d58a56','#855349','#413537'][h],cloth=['#b8bc83','#7896aa','#e68568','#e9b354'][d],step=p.walk?Math.sin(clock*14):0
 if(d>=0)[top,bt]=sets[d]
 let separates=d!==0&&d!==1
 if(separates)cloth=['#e68568','#efbe5d','#fff8df','#b5a3d2','#94c9ba','#e8959e','#6e96b7','#bada88'][top]
-if(k>1){cloth=wash(cloth);skin=wash(skin)}
+if(k>1){cloth=wash(cloth);skin=wash(skin);hair=wash(hair)}
 at(p.x,p.y,k*.68,()=>{
 g.lineCap=g.lineJoin='round'
 
 if(!p.tile){E(0,0,34,6,'#5d392331',null)
 for(let j of [-1,1])at(j*11,step*j*5,1,()=>{
 R(-6,-43,12,36,skin,6);R(-6,-26,12,20,'#fffbeb',3);R(-8,-17,16,16,'#9f603d',5);E(0,-5,9,5,'#b87c51');P('M-4 -13L4 -10M4 -13L-4 -10',null,ink,1.2)})
-g.translate(0,-Math.abs(step)*2)
+g.translate(0,-Math.abs(step)*2);hairBack(h,hair)
 }
 if(p.tile!==4){
 for(let j of [-1,1]){g.save();g.scale(j,1)
-if(!p.tile)P('M12 -81 Q21 -76 24 -66L33 -57Q39 -56 35 -51Q35 -47 30 -49L17 -61L9 -73Z',skin)
+if(!p.tile)P('M14 -80Q23 -78 24 -65L29 -51Q34 -43 28 -42Q23 -40 21 -48L14 -63Z',skin)
 P('M8 -94Q21 -96 24 -84Q29 -77 25 -71L15 -68L8 -77Z',separates?cloth:wash('#fff8df'))
 P('M15 -73L26 -77L27 -72L16 -68Z',separates?cloth:cream,ink,.9)
 g.restore()}
-P('M-12 -94L12 -94L17 -62H-17Z','#fff8e6')
+P('M-12 -94Q0 -99 12 -94L17 -62H-17Z','#fff8e6')
 if(!p.tile)R(-5,-104,10,14,skin,3)
 P('M0 -90Q-13 -102 -11 -89Q-6 -83 0 -90Q11 -81 11 -92Q10 -98 0 -90','#fff9e9')
 }
@@ -470,11 +543,7 @@ if(top===4){P('M-13 -91Q0 -71 13 -91L9 -80Q0 -74 -9 -80Z',cream);R(-9,-68,18,8,c
 if(top===5)P('M0 -66C-23 -82 -4 -85 0 -78C5 -86 21 -81 0 -66',cream,null)
 }
 if(p.tile)return
-if(faces.naturalWidth){
-let frame=faces.naturalWidth/4,fh=faces.naturalHeight/2
-let eyes=[79,79,79,78,70,70,71,72][h],zoom=[.67,.72,.72,.72,.68,.67,.67,.67][h]
-g.drawImage(faces,h%4*frame,Math.floor(h/4)*fh,frame,fh,-60*zoom,-115-eyes*zoom,120*zoom,120*zoom)
-}else{E(0,-122,27,26,skin);E(0,-141,28,13,hair)}
+portrait(h,hair,skin)
 if(acc===0)flower(20,-133,.57)
 if(acc===2){E(-11,-115,9,8,null);E(11,-115,9,8,null);P('M-2 -115H2',null)}
 if(acc===3){E(-4,-148,28,11,role===2?leaf:red);E(-3,-160,4,3,red)}
@@ -482,7 +551,7 @@ if(acc===4){P('M10 -145L31 -133V-145L10 -133Z',pink);E(20,-139,3,3,red)}
 if(acc===5){P('M-25 -132Q0 -169 25 -132',null,'#ffe3a2',5);flower(-21,-140,.55)}
 if(acc===6){E(0,-147,26,14,blue);R(-28,-144,56,9,'#b7dfd7',4);E(0,-163,6,6,cream)}
 if(acc===7)P('M0 -152Q-15 -151 -15 -162Q-2 -163 0 -152Q2 -168 16 -165Q17 -153 0 -152',leaf)
-p.bag.forEach((i,j)=>{let x=j?41:-41;E(x,-55,17,5,cream);if(florist())material(i,x,-71,45);else art(s.type*3+i,x,-71,.93)})
+p.bag.forEach((i,j)=>{let x=j?32:-32;if(florist())material(i,x,-60,41);else art(s.type*3+i,x,-71,.93)})
 })}
 function guestLook(){
 let [,hair,d,top,bottom]=data.avatar||[0,0,0]
@@ -559,7 +628,7 @@ if(remaining<15)R(0,59,1080,481,'rgba(177,71,34,'+(.19*(1-remaining/15))+')',0,n
 daybar()
 R(917,9,66,42,cream,16);T('Ⅱ',950,29,23);R(992,9,76,42,cream,16);P('M1012 27L1030 12 1048 27H1043V43H1034V32H1026V43H1017V27Z',red)
 if(ttl>0){let w=Math.max(260,msg.length*18+24);R(430-w/2,389,w,34,'#624130ed',15,null);T(msg,430,406,17,cream)}}
-function pause(){if(mode!=='play')return;mode='pause';keys={};let p=modal('<h1>잠깐 쉬어가기</h1><p>'+(florist()?'주문에 맞는 꽃과 리본, 포장지를 두 개씩 담아<br>제작대에 놓고 꽃다발 모양을 선택하세요.<br>계산대의 손님에게 전달한 뒤 한 번 더 눌러 결제해요.<br>리본과 포장지는 무료예요.':(consult()?'설명 말풍선을 눌러 상담 후 주문을 확인하세요.':'테이블 위 말풍선에서 주문을 확인하세요.')+'<br>진열대 상품을 최대 2개까지 누른 뒤 손님을 누르세요.<br>왼쪽 휴지통을 누르면 양손의 상품을 모두 버려요.<br>모두 받은 손님이 계산대로 오면 계산대를 누르세요.<br>입구 밖에서 '+ad()+'를 나눠 추가 손님을 불러보세요.<br>결제 시 평판 +4, 대기 시간 초과 시 +8입니다.')+'</p>');btn(p,sound?'효과음 끄기':'효과음 켜기',e=>{sound=!sound;e.target.textContent=sound?'효과음 끄기':'효과음 켜기';tone(620)});btn(p,'새로 시작',restart);btn(p,'계속하기',resume,'wide')}
+function pause(){if(mode!=='play')return;mode='pause';keys={};let p=modal('<h1>잠깐 쉬어가기</h1><p>'+(florist()?'주문에 맞는 꽃과 리본, 포장지를 두 개씩 담아<br>가운데 매대에 놓고 꽃다발 모양을 선택하세요.<br>모양을 맞추면 바로 전달하고 결제해요.<br>리본과 포장지는 무료예요.':(consult()?'설명 말풍선을 눌러 상담 후 주문을 확인하세요.':'테이블 위 말풍선에서 주문을 확인하세요.')+'<br>진열대 상품을 최대 2개까지 누른 뒤 손님을 누르세요.<br>왼쪽 휴지통을 누르면 양손의 상품을 모두 버려요.<br>모두 받은 손님이 계산대로 오면 계산대를 누르세요.<br>입구 밖에서 '+ad()+'를 나눠 추가 손님을 불러보세요.<br>결제 시 평판 +4, 대기 시간 초과 시 +8입니다.')+'</p>');btn(p,sound?'효과음 끄기':'효과음 켜기',e=>{sound=!sound;e.target.textContent=sound?'효과음 끄기':'효과음 켜기';tone(620)});btn(p,'새로 시작',restart);btn(p,'계속하기',resume,'wide')}
 function resume(){mode='play';$('popup').hidden=true}
 function tap(x,y){if(mode!=='play')return
 if(y<63){if(x>=988)confirmExit();else if(x>909)pause();return}
@@ -571,14 +640,14 @@ else if(y>=208&&y<395){let p=seats.find(p=>p&&Math.abs(X(p.slot)-x)<102);if(p)t=
 if(t.kind==='walk')me.tasks=[]
 if(me.tasks.length<10)me.tasks.push(t)}
 cv.onpointerdown=e=>{let r=cv.getBoundingClientRect();tap((e.clientX-r.left)*1080/r.width,(e.clientY-r.top)*540/r.height)}
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(mode==='pause')resume();else pause()}if(mode!=='play')return;keys[({w:'ArrowUp',s:'ArrowDown',a:'ArrowLeft',d:'ArrowRight'})[e.key]||e.key]=true;if(e.code==='Space'&&!e.repeat){let targets=florist()?[waste,register,promo,...points.slice(0,s.kinds).map((_,i)=>stand(i)),bench]:[trash,stock(0),stock(1),stock(2),street,cashier,...seats.filter(Boolean).map(visit)],d=t=>Math.hypot(me.x-t.x,me.y-t.y);let t=targets.sort((a,b)=>d(a)-d(b))[0];if(d(t)<110)act(me,t)}})
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(mode==='pause')resume();else pause()}if(mode!=='play')return;keys[({w:'ArrowUp',s:'ArrowDown',a:'ArrowLeft',d:'ArrowRight'})[e.key]||e.key]=true;if(e.code==='Space'&&!e.repeat){let targets=florist()?[waste,promo,...points.slice(0,s.kinds).map((_,i)=>stand(i)),...[6,7,8,9,10,11].map(materialStop),bench]:[trash,stock(0),stock(1),stock(2),street,cashier,...seats.filter(Boolean).map(visit)],d=t=>Math.hypot(me.x-t.x,me.y-t.y);let t=targets.sort((a,b)=>d(a)-d(b))[0];if(d(t)<110)act(me,t)}})
 addEventListener('keyup',e=>keys[({w:'ArrowUp',s:'ArrowDown',a:'ArrowLeft',d:'ArrowRight'})[e.key]||e.key]=false);document.onvisibilitychange=()=>{if(document.hidden)pause()}
 var checkpoint,slot;let last=performance.now();function frame(now){let dt=Math.min(.25,(now-last)/1000);last=now;if(mode==='play'){clock+=dt;tick(dt);if(mode==='play')draw()}requestAnimationFrame(frame)}
 if(data.stores.length)s=data.stores[data.index];mode='title'
-$('go').textContent=s?'이어하기':'시작하기'
+$('go').textContent='오픈하기'
 $('go').onclick=()=>{$('title').hidden=true;if(s)front(data.index);else setup()}
-$('again').hidden=!s
-$('again').onclick=()=>{$('title').hidden=true;slot=data.index;restart()}
+$('again').hidden=false
+$('again').onclick=()=>{$('title').hidden=true;if(!s)return setup();slot=data.index;restart()}
 requestAnimationFrame(frame)
 var sound=false,ac
 function tone(h){if(!sound)return;try{ac??=new AudioContext();ac.resume();let osc=ac.createOscillator(),v=ac.createGain();osc.frequency.value=h;osc.connect(v);v.connect(ac.destination);v.gain.value=.05;v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.16);osc.start();osc.stop(ac.currentTime+.17)}catch{}}
@@ -614,7 +683,7 @@ function makeAvatar(){let tab=1;
 draft=[...(data.avatar||[0,0,0])];mode='avatar';$('front').hidden=$('home').hidden=$('popup').hidden=true;$('maker').hidden=false
 function update(){
 let old=g;g=$('model').getContext('2d');g.clearRect(0,0,600,560);g.scale(2,2)
-person({x:150,y:245,bag:[],id:2},1.95,1)
+person({x:157,y:257,bag:[],id:2},1.86,1)
 g.resetTransform();g=old
 $('options').replaceChildren()
 let row=document.createElement('div');row.className='flex'
